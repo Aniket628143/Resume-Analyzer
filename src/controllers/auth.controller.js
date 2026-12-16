@@ -2,6 +2,8 @@ import userModel from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import config from "../config/config.js";
 import jwt from "jsonwebtoken";
+import blacklistTokenModel from "../models/blacklist.model.js";
+import tokenBlacklistModel from "../models/blacklist.model.js";
 
 /**
  * @name registerUserController
@@ -104,7 +106,22 @@ async function loginUserController(req, res){
     })
 }
 
+async function logoutUserController(req, res){
+    const token = req.cookies.token;
+
+    if(token){
+        await tokenBlacklistModel.create({ token });
+    }
+
+    res.clearCookie("token")
+    
+    res.status(200).json({
+        message: "User logged out successfully"
+    })
+}
+
 export default {
     registerUserController,
-    loginUserController
+    loginUserController,
+    logoutUserController
 };
